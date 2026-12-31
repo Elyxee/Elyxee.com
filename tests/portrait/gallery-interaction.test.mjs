@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { artworkFor, DUST_ARTWORKS, SPACE_ARTWORKS } from '../../components/portrait/artworks.js';
+import { artworkFor, coverFor, sceneCoverSources, DUST_ARTWORKS, SPACE_ARTWORKS } from '../../components/portrait/artworks.js';
+import { FRAME_ITEMS } from '../../components/portrait/gallery-items.js';
 import { createGallerySelection, createGalleryTap } from '../../components/portrait/gallery-interaction.js';
 import { createGallerySequence } from '../../components/portrait/gallery-sequence.js';
 
@@ -27,6 +28,25 @@ test('each cover retains its video or website link across repeated frame slots',
   for (const scene of [0, 1]) for (let contentIndex=-10; contentIndex<20; contentIndex++) {
     const art = artworkFor({scene,contentIndex});
     assert.equal(art.url, expected[art.id]);
+  }
+});
+
+test('the same Dust press release uses the supplied landscape or portrait poster for each frame', () => {
+  const press = DUST_ARTWORKS.find(art => art.id === 'elyxee-press');
+  for (const frame of FRAME_ITEMS.filter(frame => frame.scene === 0)) {
+    const wide = frame.size[0] > frame.size[1];
+    const file = wide ? 'elyxee-press-wide.webp' : 'elyxee-press.webp';
+    assert.equal(coverFor(press, frame).split('/').pop(), file);
+  }
+});
+
+test('each scene loads exactly the covers used by its frames, once per URL', () => {
+  for (const [scene, works] of [DUST_ARTWORKS, SPACE_ARTWORKS].entries()) {
+    const expected = new Set();
+    for (const frame of FRAME_ITEMS.filter(frame => frame.scene === scene)) {
+      for (const work of works) expected.add(coverFor(work, frame));
+    }
+    assert.deepEqual(sceneCoverSources(scene).sort(), [...expected].sort());
   }
 });
 

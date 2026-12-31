@@ -1,3 +1,5 @@
+import { FRAME_ITEMS } from './gallery-items.js';
+
 // The original Figma videos use Bilibili IDs. Papers, projects and press use full URLs.
 // WebP copies of the covers; Portal is already JPEG data and stays as it is.
 const JPEG_COVERS = new Set(['portal']);
@@ -34,7 +36,7 @@ export const DUST_ARTWORKS = [
   artwork('science-religion', 'science-religion', 'To what extent has there, historically, been a conflict between science and religion?',
     'https://www.papermark.com/view/cmyb98ivl0043jv08z0pvgpyr', { wide: 'science-religion-wide' }),
   artwork('elyxee-press', 'elyxee-press', 'Ju Yi Introduces Elyxee, an Independent Digital Platform for Art, Technology and Ideas',
-    'https://apnews.com/press-release/ein-presswire-newsmatics/press-release-dcdac0107e91664c90f18bd3be9d7275'),
+    'https://apnews.com/press-release/ein-presswire-newsmatics/press-release-dcdac0107e91664c90f18bd3be9d7275', { wide: 'elyxee-press-wide' }),
 ];
 export const SPACE_ARTWORKS = [
   artwork('50:1718', 'equality', 'Equality of Outcome / Equality of Opportunity', 'BV1gfiqYREst'),
@@ -44,6 +46,14 @@ export const SPACE_ARTWORKS = [
   artwork('47:1697', 'portal', 'Portal', 'BV116DoYzEz6'),
   artwork('connect4', 'connect4', 'Connect 4Live', 'https://connect4.elyxee.com/', { wide: 'connect4-wide' }),
 ];
+
+const artworksForScene = scene => scene === 0 ? DUST_ARTWORKS : SPACE_ARTWORKS;
+
+// Prefetch and decode only variants that a frame in this scene can display.
+export function sceneCoverSources(scene) {
+  const frames = FRAME_ITEMS.filter(frame => frame.scene === scene);
+  return [...new Set(artworksForScene(scene).flatMap(art => frames.map(frame => coverFor(art, frame))))];
+}
 
 // Each scene shows its covers in rounds. A round places every cover exactly
 // once, in an order shuffled for this visit, into the frames as they appear in
@@ -80,7 +90,7 @@ function roundOrder(scene, round, count) {
 }
 
 export function artworkFor(item) {
-  const covers = item.scene === 0 ? DUST_ARTWORKS : SPACE_ARTWORKS;
+  const covers = artworksForScene(item.scene);
   const index = item.contentIndex ?? 0, round = Math.floor(index / covers.length);
   return covers[roundOrder(item.scene, round, covers.length)[index - round * covers.length]];
 }
@@ -127,13 +137,20 @@ function apertureFor(frame) {
   if (!left || !top || right === width - 1 || bottom === height - 1) {
     throw new Error('Frame artwork aperture is not enclosed');
   }
-  // Extend a couple of pixels under the opaque inner lip to avoid a light seam.
-  pixels.data.fill(0);
-  for (let i = 0; i < tail; i++) {
-    const p = queue[i];
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-      const n = p + dy * width + dx;
-      pixels.data[n * 4 + 3] = 255;
+  // Extend each continuous run two pixels under the rim. Only alpha is used
+  // by destination-in, so one fill can cover a whole run of opaque pixels.
+  const maskPixels = new Uint32Array(pixels.data.buffer);
+  maskPixels.fill(0);
+  for (let y = top; y <= bottom; y++) {
+    let x = left;
+    while (x <= right) {
+      if (!inside[y * width + x]) { x++; continue; }
+      const start = Math.max(0, x - 2);
+      while (x <= right && inside[y * width + x]) x++;
+      const end = Math.min(width, x + 2);
+      for (let row = Math.max(0, y - 2); row <= Math.min(height - 1, y + 2); row++) {
+        maskPixels.fill(0xffffffff, row * width + start, row * width + end);
+      }
     }
   }
   ctx.putImageData(pixels, 0, 0);
@@ -182,10 +199,9 @@ export function mountArtwork(frame, image, item) {
       if (!inside[y0 * width + x] || !inside[y1 * width + x]) return false;
     return true;
   });
-  // Fit the print inside the oval. Also preserve the wide frames when they
-  // hold the portrait-only press poster.
+  // Fit the print inside the oval without distorting the rim.
   const pressCover = name === 'elyxee-press';
-  const keepShape = Boolean(item.keepShape) || (pressCover && item.size[0] > item.size[1]);
+  const keepShape = Boolean(item.keepShape);
   while (!fits()) {
     w *= .99;
     // Flowers protrude on all four sides; reserve vertical clearance as well.

@@ -1,7 +1,7 @@
 import { initPortrait, PORTRAIT_ASSETS } from './portrait.js';
 import { FRAME_ITEMS } from './gallery-items.js';
 import { GALLERY_SEQUENCES } from './gallery-sequence.js';
-import { coverSources, DUST_ARTWORKS, gallerySource, SPACE_ARTWORKS } from './artworks.js';
+import { gallerySource, sceneCoverSources } from './artworks.js';
 
 const frameUrl = id => new URL(FRAME_ITEMS.find(item => item.id === id).src, import.meta.url).href;
 const prefetched = [];
@@ -16,8 +16,8 @@ export async function prefetchPortrait() {
   if (prefetched.length) return;
   const waves = [
     [PORTRAIT_ASSETS.space, PORTRAIT_ASSETS.crown, PORTRAIT_ASSETS.veil, PORTRAIT_ASSETS.ufo,
-      ...GALLERY_SEQUENCES[1].frames.map(frameUrl), ...SPACE_ARTWORKS.flatMap(coverSources)],
-    [PORTRAIT_ASSETS.dust, ...GALLERY_SEQUENCES[0].frames.map(frameUrl), ...DUST_ARTWORKS.flatMap(coverSources)],
+      ...GALLERY_SEQUENCES[1].frames.map(frameUrl), ...sceneCoverSources(1)],
+    [PORTRAIT_ASSETS.dust, ...GALLERY_SEQUENCES[0].frames.map(frameUrl), ...sceneCoverSources(0)],
   ];
   for (const wave of waves) {
     await Promise.allSettled(wave.map(src => new Promise(resolve => {
@@ -158,11 +158,10 @@ export async function mountPortrait({ root, scene = 1, onHome, onSceneChange = (
     for (const { entry, image } of mounts) {
       await nextPiece();
       try {
-        const source = await gallerySource(entry);
-        if (!(source instanceof HTMLCanvasElement)) continue;
-        const canvas = document.createElement('canvas');
-        canvas.width = source.width; canvas.height = source.height;
-        canvas.getContext('2d').drawImage(source, 0, 0);
+        // Each initial frame has its own canvas. WebGL can upload that same
+        // canvas while it is displayed in the fallback layer.
+        const canvas = await gallerySource(entry);
+        if (!(canvas instanceof HTMLCanvasElement)) continue;
         canvas.className = 'portrait__gallery-frame is-loaded';
         canvas.dataset.scene = image.dataset.scene;
         canvas.style.cssText = image.style.cssText;

@@ -2,7 +2,7 @@ import { FRAME_ITEMS } from './gallery-items.js';
 import { COMPOSITION } from './settings.js';
 import { createGallerySequence, GALLERY_SEQUENCES } from './gallery-sequence.js';
 import { isNearGalleryFrame, isNearGalleryTrack } from './gallery-region.js';
-import { artworkFor, coverFor, coverSources, DUST_ARTWORKS, SPACE_ARTWORKS, loadGalleryImage, mountArtwork, releaseArtwork } from './artworks.js';
+import { artworkFor, coverFor, sceneCoverSources, loadGalleryImage, mountArtwork, releaseArtwork } from './artworks.js';
 import { createGallerySelection } from './gallery-interaction.js';
 
 const VS = `#version 300 es
@@ -91,7 +91,7 @@ function alphaMap(image) {
 export async function createGallery(gl, crowned, veiled, { contentByScene = [[], []], canWork = () => true } = {}) {
   const frames = new Map(await Promise.all(FRAME_ITEMS.map(async item =>
     [item.id, await loadGalleryImage(new URL(item.src, import.meta.url).href)])));
-  const covers = new Map(await Promise.all([...DUST_ARTWORKS, ...SPACE_ARTWORKS].flatMap(coverSources).map(async src =>
+  const covers = new Map(await Promise.all([1, 0].flatMap(sceneCoverSources).map(async src =>
     [src, await loadGalleryImage(src)])));
   const coverImage = (art, item) => covers.get(coverFor(art, item));
   const sourceTextures = new Map(), hitMasks = new Map();
