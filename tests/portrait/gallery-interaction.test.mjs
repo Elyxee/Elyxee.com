@@ -16,10 +16,16 @@ test('each cover retains its video or website link across repeated frame slots',
   expected['ib-biology'] = 'https://www.papermark.com/view/cmvdbn0pw0001jm08isq1g8hc';
   expected['ib-math'] = 'https://www.papermark.com/view/cmvdce32i0003l3072ec6nv05';
   expected['ib-business'] = 'https://www.papermark.com/view/cmvdc0ygy0003i307kqc2dgkv';
+  expected['assess-naturalism'] = 'https://www.papermark.com/view/cmyb95gb10007l308aa3f6xl9';
+  expected['free-will'] = 'https://www.papermark.com/view/cmyb96skh0012jt08505yb5kh';
+  expected['is-naturalism'] = 'https://www.papermark.com/view/cmyb97axm0014jt08il29dex5';
+  expected['science-religion'] = 'https://www.papermark.com/view/cmyb98ivl0043jv08z0pvgpyr';
+  expected['elyxee-press'] = 'https://apnews.com/press-release/ein-presswire-newsmatics/press-release-dcdac0107e91664c90f18bd3be9d7275';
+  assert.deepEqual([...DUST_ARTWORKS,...SPACE_ARTWORKS].map(art => art.id).sort(), Object.keys(expected).sort());
   for (const art of [...DUST_ARTWORKS,...SPACE_ARTWORKS])
     assert.equal(art.url, expected[art.id]);
-  for (let contentIndex=-10; contentIndex<20; contentIndex++) {
-    const art = artworkFor({scene:1,contentIndex,frameId:'24:592'});
+  for (const scene of [0, 1]) for (let contentIndex=-10; contentIndex<20; contentIndex++) {
+    const art = artworkFor({scene,contentIndex});
     assert.equal(art.url, expected[art.id]);
   }
 });

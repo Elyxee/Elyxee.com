@@ -1,5 +1,4 @@
-// The seven image fills from Figma's Presentation - Eng (47:1684), plus Connect 4Live.
-// Video links come from the Figma captions; projects can link directly to their sites.
+// The original Figma videos use Bilibili IDs. Papers, projects and press use full URLs.
 // WebP copies of the covers; Portal is already JPEG data and stays as it is.
 const JPEG_COVERS = new Set(['portal']);
 const coverUrl = name => new URL(JPEG_COVERS.has(name) ? `../../Assets/Portrait/artworks/${name}.png`
@@ -26,6 +25,16 @@ export const DUST_ARTWORKS = [
     'https://www.papermark.com/view/cmvdce32i0003l3072ec6nv05', { wide: 'pad-texture-wide' }),
   artwork('ib-business', 'be-fine-tea', 'Social Media Marketing for Be Fine Tea in Suzhou',
     'https://www.papermark.com/view/cmvdc0ygy0003i307kqc2dgkv', { wide: 'be-fine-tea-wide' }),
+  artwork('assess-naturalism', 'assess-naturalism', 'Assess whether scientific naturalism can be considered a complete explanation of phenomena',
+    'https://www.papermark.com/view/cmyb95gb10007l308aa3f6xl9', { wide: 'assess-naturalism-wide' }),
+  artwork('free-will', 'free-will', 'Free will and moral responsibility',
+    'https://www.papermark.com/view/cmyb96skh0012jt08505yb5kh', { wide: 'free-will-wide' }),
+  artwork('is-naturalism', 'is-naturalism', 'Is Scientific Naturalism a Complete Explanation of Phenomena?',
+    'https://www.papermark.com/view/cmyb97axm0014jt08il29dex5', { wide: 'is-naturalism-wide' }),
+  artwork('science-religion', 'science-religion', 'To what extent has there, historically, been a conflict between science and religion?',
+    'https://www.papermark.com/view/cmyb98ivl0043jv08z0pvgpyr', { wide: 'science-religion-wide' }),
+  artwork('elyxee-press', 'elyxee-press', 'Ju Yi Introduces Elyxee, an Independent Digital Platform for Art, Technology and Ideas',
+    'https://apnews.com/press-release/ein-presswire-newsmatics/press-release-dcdac0107e91664c90f18bd3be9d7275'),
 ];
 export const SPACE_ARTWORKS = [
   artwork('50:1718', 'equality', 'Equality of Outcome / Equality of Opportunity', 'BV1gfiqYREst'),
@@ -157,6 +166,11 @@ export function mountArtwork(frame, image, item) {
     'yeast-sugar': [[.08, .06, .92, .94]],
     'pad-texture': [[.08, .06, .92, .94]],
     'be-fine-tea': [[.08, .06, .92, .94]],
+    'assess-naturalism': [[.075, .29, .925, .73]],
+    'free-will': [[.10, .32, .90, .68]],
+    'is-naturalism': [[.075, .33, .925, .68]],
+    'science-religion': [[.075, .28, .925, .74]],
+    'elyxee-press': [[.065, .046, .935, .95]],
   }[name] ?? [];
   let w = right - left, h = bottom - top;
   const fits = () => safeAreas.every(([u0, v0, u1, v1]) => {
@@ -168,9 +182,10 @@ export function mountArtwork(frame, image, item) {
       if (!inside[y0 * width + x] || !inside[y1 * width + x]) return false;
     return true;
   });
-  // An oval cannot be stretched around a print without flattening: such a
-  // frame keeps its own shape and the print is fitted inside the opening.
-  const keepShape = Boolean(item.keepShape);
+  // Fit the print inside the oval. Also preserve the wide frames when they
+  // hold the portrait-only press poster.
+  const pressCover = name === 'elyxee-press';
+  const keepShape = Boolean(item.keepShape) || (pressCover && item.size[0] > item.size[1]);
   while (!fits()) {
     w *= .99;
     // Flowers protrude on all four sides; reserve vertical clearance as well.
@@ -201,8 +216,7 @@ export function mountArtwork(frame, image, item) {
   ctx.save();
   const [a, b, c, d] = item.matrix;
   if (a * d - b * c < 0) { ctx.translate(2 * cx, 0); ctx.scale(-1, 1); }
-  // Bleed only the source edge beneath irregular decoration. No solid-colour
-  // mat, repeated lettering, or cover-crop of the original titles is introduced.
+  // Extend the source edges beneath irregular decoration without cropping titles.
   const iw = image.naturalWidth, ih = image.naturalHeight;
   const sourceX = [0, 0, iw - 1], sourceY = [0, 0, ih - 1];
   const sourceW = [1, iw, 1], sourceH = [1, ih, 1];
@@ -212,7 +226,11 @@ export function mountArtwork(frame, image, item) {
   // The edge pieces reach a little under the print, which is drawn last, so no
   // seam of half-covered pixels shows where they meet.
   const overlap = 2;
-  for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
+  // Keep the press poster's red footer and photo edges inside the print.
+  if (pressCover) {
+    ctx.fillStyle = '#090909';
+    ctx.fillRect(0, 0, width, height);
+  } else for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
     if (row === 1 && col === 1) continue;
     const grow = [col === 0 ? overlap : 0, col === 2 ? overlap : 0, row === 0 ? overlap : 0, row === 2 ? overlap : 0];
     ctx.drawImage(image, sourceX[col], sourceY[row], sourceW[col], sourceH[row],

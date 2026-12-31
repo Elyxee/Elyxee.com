@@ -484,6 +484,94 @@
     "fullResolutionLossless": true
   },
   {
+    "source": "Assets/Portrait/artworks/assess-naturalism.png",
+    "output": "Assets/optimized/Portrait/artworks/assess-naturalism.webp",
+    "sourceBytes": 14131,
+    "bytes": 12640,
+    "size": [
+      540,
+      700
+    ],
+    "fullResolutionLossless": true
+  },
+  {
+    "source": "Assets/Portrait/artworks/assess-naturalism-wide.png",
+    "output": "Assets/optimized/Portrait/artworks/assess-naturalism-wide.webp",
+    "sourceBytes": 13282,
+    "bytes": 12024,
+    "size": [
+      720,
+      468
+    ],
+    "fullResolutionLossless": true
+  },
+  {
+    "source": "Assets/Portrait/artworks/free-will.png",
+    "output": "Assets/optimized/Portrait/artworks/free-will.webp",
+    "sourceBytes": 8836,
+    "bytes": 8302,
+    "size": [
+      540,
+      700
+    ],
+    "fullResolutionLossless": true
+  },
+  {
+    "source": "Assets/Portrait/artworks/free-will-wide.png",
+    "output": "Assets/optimized/Portrait/artworks/free-will-wide.webp",
+    "sourceBytes": 7721,
+    "bytes": 6754,
+    "size": [
+      720,
+      468
+    ],
+    "fullResolutionLossless": true
+  },
+  {
+    "source": "Assets/Portrait/artworks/is-naturalism.png",
+    "output": "Assets/optimized/Portrait/artworks/is-naturalism.webp",
+    "sourceBytes": 11724,
+    "bytes": 10450,
+    "size": [
+      540,
+      700
+    ],
+    "fullResolutionLossless": true
+  },
+  {
+    "source": "Assets/Portrait/artworks/is-naturalism-wide.png",
+    "output": "Assets/optimized/Portrait/artworks/is-naturalism-wide.webp",
+    "sourceBytes": 12374,
+    "bytes": 11076,
+    "size": [
+      720,
+      468
+    ],
+    "fullResolutionLossless": true
+  },
+  {
+    "source": "Assets/Portrait/artworks/science-religion.png",
+    "output": "Assets/optimized/Portrait/artworks/science-religion.webp",
+    "sourceBytes": 15834,
+    "bytes": 14276,
+    "size": [
+      540,
+      700
+    ],
+    "fullResolutionLossless": true
+  },
+  {
+    "source": "Assets/Portrait/artworks/science-religion-wide.png",
+    "output": "Assets/optimized/Portrait/artworks/science-religion-wide.webp",
+    "sourceBytes": 12775,
+    "bytes": 11462,
+    "size": [
+      720,
+      468
+    ],
+    "fullResolutionLossless": true
+  },
+  {
     "source": "Assets/Transitions/combustion-cloud.png",
     "output": "Assets/optimized/combustion-preview.webp",
     "sourceBytes": 3119417,

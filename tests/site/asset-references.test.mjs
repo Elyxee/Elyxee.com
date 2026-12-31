@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DUST_ARTWORKS, SPACE_ARTWORKS } from '../../components/portrait/artworks.js';
+import { coverSources, DUST_ARTWORKS, SPACE_ARTWORKS } from '../../components/portrait/artworks.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -32,8 +32,8 @@ test('every literal asset path resolves to a file', () => {
 });
 
 test('every artwork cover resolves to a file', () => {
-  for (const art of [...DUST_ARTWORKS, ...SPACE_ARTWORKS]) {
-    const path = fileURLToPath(art.src);
+  for (const src of [...DUST_ARTWORKS, ...SPACE_ARTWORKS].flatMap(coverSources)) {
+    const path = fileURLToPath(src);
     assert.ok(existsSync(path), relative(root, path));
   }
 });

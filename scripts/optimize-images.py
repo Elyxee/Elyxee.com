@@ -107,6 +107,9 @@ export('Assets/Portrait/artworks/connect4-wide.png', 'Portrait/artworks/connect4
 # Typeset paper covers stay lossless: small text keeps its edges.
 for name in ['yeast-sugar', 'pad-texture', 'be-fine-tea', 'yeast-sugar-wide', 'pad-texture-wide', 'be-fine-tea-wide']:
     export(f'Assets/Portrait/artworks/{name}.png', f'Portrait/artworks/{name}.webp')
+for essay in ['assess-naturalism', 'free-will', 'is-naturalism', 'science-religion']:
+    for name in [essay, f'{essay}-wide']:
+        export(f'Assets/Portrait/artworks/{name}.png', f'Portrait/artworks/{name}.webp')
 export('Assets/Transitions/combustion-cloud.png', 'combustion-preview.webp', (384, 216))
 export('Assets/Elements/Favicon #1.PNG', 'favicon-64.png', (64, 64), png=True)
 export('Assets/Elements/Favicon #1.PNG', 'apple-touch-icon.png', (180, 180), png=True)
